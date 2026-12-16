@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+  <title>Ôn Tập Trắc Nghiệm GDQP-AN 12 | THPT Hậu Nghĩa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    /* Tùy chỉnh font và hành vi chạm trên iOS/Android */
+    body {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+
+    /* Ẩn thanh cuộn cho dải số câu hỏi ngang nhưng vẫn cuộn mượt */
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+
+    /* Hiệu ứng nhấp nháy cảnh báo hết giờ */
+    @keyframes pulse-urgent {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.75; transform: scale(1.04); }
+    }
+    .timer-urgent {
+      animation: pulse-urgent 1s infinite ease-in-out;
+    }
+
+    /* Hỗ trợ vùng an toàn trên iPhone (tai thỏ / thanh home) */
+    .pb-safe {
+      padding-bottom: max(1rem, env(safe-area-inset-bottom));
+    }
+    .pt-safe {
+      padding-top: max(0.75rem, env(safe-area-inset-top));
+    }
+  </style>
+</head>
+<body class="bg-slate-100 text-slate-800 min-h-screen flex flex-col selection:bg-emerald-200">
+
+  <!-- ==================== MÀN HÌNH 1: CÀI ĐẶT ĐỀ THI ==================== -->
+  <div id="setup-screen" class="flex-1 flex flex-col justify-between max-w-xl w-full mx-auto p-4 sm:p-6">
+    <div>
+      <!-- Header thông tin trường & môn học -->
+      <div class="bg-gradient-to-br from-emerald-800 via-emerald-900 to-slate-900 text-white rounded-3xl p-6 shadow-xl mb-5 relative overflow-hidden">
+        <div class="absolute -right-8 -top-8 w-36 h-36 bg-emerald-500/20 rounded-full blur-2xl"></div>
+        <div class="absolute -left-8 -bottom-8 w-32 h-32 bg-amber-400/10 rounded-full blur-xl"></div>
+        
+        <div class="flex items-center gap-2 text-emerald-300 text-xs font-bold uppercase tracking-wider mb-2">
+          <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>
+          </svg>
+          <span>Sở GD&ĐT Tây Ninh • Trường THPT Hậu Nghĩa</span>
+        </div>
+        
+        <h1 class="text-xl sm:text-2xl font-extrabold leading-snug mb-3">
+          ĐỀ CƯƠNG ÔN TẬP KTCK I<br>MÔN GDQP - AN KHỐI 12
+        </h1>
+        
+        <div class="flex flex-wrap items-center gap-2 text-xs sm:text-sm">
+          <span class="bg-white/15 backdrop-blur-sm px-3 py-1.5 rounded-xl font-medium">
+            Năm học: 2026 - 2027
+          </span>
+          <span class="bg-amber-400/20 text-amber-200 border border-amber-400/30 px-3 py-1.5 rounded-xl font-semibold">
+            Ngân hàng: 60 câu chuẩn
+          </span>
+          <span id="preview-exam-code" class="bg-emerald-500/25 text-emerald-100 border border-emerald-400/30 px-3 py-1.5 rounded-xl font-semibold">
+            Mã đề: 101
+          </span>
+        </div>
+      </div>
+
+      <!-- Bảng điều khiển cấu hình -->
+      <div class="bg-white rounded-3xl p-5 sm:p-6 shadow-sm border border-slate-200/80 space-y-5">
+        <h2 class="text-base font-bold text-slate-800 flex items-center gap-2 border-b border-slate-100 pb-3">
+          <svg class="w-5 h-5 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6V4m0 2a2 2 0 100 4m0-4a2 2 0 110 4m-6 8a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4m6 6v10m6-2a2 2 0 100-4m0 4a2 2 0 110-4m0 4v2m0-6V4"/>
+          </svg>
+          Thiết lập cấu trúc đề thi
+        </h2>
+
+        <!-- 1. Công tắc đảo thứ tự câu hỏi -->
+        <label class="flex items-center justify-between gap-4 cursor-pointer select-none py-1">
+          <div>
+            <div class="font-semibold text-slate-800 text-base">Đảo thứ tự câu hỏi</div>
+            <div class="text-xs text-slate-500 mt-0.5">Xáo trộn ngẫu nhiên vị trí các câu hỏi</div>
+          </div>
+          <div class="relative inline-flex items-center shrink-0">
+            <input type="checkbox" id="toggle-shuffle-questions" class="sr-only peer" checked>
+            <div class="w-14 h-8 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-700 shadow-inner"></div>
+          </div>
+        </label>
+
+        <!-- 2. Công tắc đảo thứ tự đáp án -->
+        <label class="flex items-center justify-between gap-4 cursor-pointer select-none py-1 border-t border-slate-100 pt-4">
+          <div>
+            <div class="font-semibold text-slate-800 text-base">Đảo thứ tự đáp án A, B, C, D</div>
+            <div class="text-xs text-slate-500 mt-0.5">Trộn ngẫu nhiên lựa chọn và tự động cập nhật nhãn</div>
+          </div>
+          <div class="relative inline-flex items-center shrink-0">
+            <input type="checkbox" id="toggle-shuffle-options" class="sr-only peer" checked>
+            <div class="w-14 h-8 bg-slate-200 peer-focus:outline-none rounded-full peer peer-checked:after:translate-x-6 peer-checked:after:border-white after:content-[''] after:absolute after:top-1 after:left-1 after:bg-white after:border-slate-300 after:border after:rounded-full after:h-6 after:w-6 after:transition-all peer-checked:bg-emerald-700 shadow-inner"></div>
+          </div>
+        </label>
+
+        <!-- 3. Số lượng câu hỏi tạo đề con -->
+        <div class="border-t border-slate-100 pt-4">
+          <div class="flex justify-between items-center mb-2">
+            <label for="input-question-count" class="font-semibold text-slate-800 text-base">
+              Số lượng câu hỏi (1 - 60)
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setQuickCount(20)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 active:scale-95 transition">20 câu</button>
+              <button type="button" onclick="setQuickCount(40)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 active:scale-95 transition">40 câu</button>
+              <button type="button" onclick="setQuickCount(60)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-100 text-emerald-800 active:scale-95 transition">60 câu</button>
+            </div>
+          </div>
+          <div class="relative flex items-center">
+            <input type="number" id="input-question-count" min="1" max="60" value="40" inputmode="numeric"
+              class="w-full h-12 px-4 text-lg font-bold text-slate-800 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-600 focus:bg-white focus:outline-none transition">
+            <span class="absolute right-4 text-sm font-medium text-slate-400 pointer-events-none">/ 60 câu</span>
+          </div>
+        </div>
+
+        <!-- 4. Thời gian làm bài (phút) -->
+        <div class="border-t border-slate-100 pt-4">
+          <div class="flex justify-between items-center mb-2">
+            <label for="input-time-minutes" class="font-semibold text-slate-800 text-base">
+              Thời gian làm bài (phút)
+            </label>
+            <div class="flex gap-1.5">
+              <button type="button" onclick="setQuickTime(15)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 active:scale-95 transition">15p</button>
+              <button type="button" onclick="setQuickTime(30)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-slate-100 hover:bg-emerald-100 text-slate-700 hover:text-emerald-800 active:scale-95 transition">30p</button>
+              <button type="button" onclick="setQuickTime(45)" class="px-3 py-1.5 text-xs font-bold rounded-xl bg-emerald-100 text-emerald-800 active:scale-95 transition">45p</button>
+            </div>
+          </div>
+          <div class="relative flex items-center">
+            <input type="number" id="input-time-minutes" min="1" max="180" value="45" inputmode="numeric"
+              class="w-full h-12 px-4 text-lg font-bold text-slate-800 bg-slate-50 border-2 border-slate-200 rounded-2xl focus:border-emerald-600 focus:bg-white focus:outline-none transition">
+            <span class="absolute right-4 text-sm font-medium text-slate-400 pointer-events-none">phút</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Thông báo lỗi cấu hình nếu nhập sai -->
+      <div id="setup-error" class="hidden mt-3 p-3.5 rounded-2xl bg-red-50 border border-red-200 text-red-700 text-sm font-medium text-center"></div>
+    </div>
+
+    <!-- Nút bắt đầu lớn -->
+    <div class="mt-6 pb-safe">
+      <button type="button" onclick="startQuiz()"
+        class="w-full min-h-[56px] bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 active:scale-[0.99] text-white font-bold text-lg rounded-2xl shadow-lg shadow-emerald-900/20 flex items-center justify-center gap-2.5 transition">
+        <span>BẮT ĐẦU LÀM BÀI</span>
+        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M13 7l5 5m0 0l-5 5m5-5H6"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- ==================== MÀN HÌNH 2: LÀM BÀI THI ==================== -->
+  <div id="quiz-screen" class="hidden flex-1 flex flex-col max-w-2xl w-full mx-auto">
+    
+    <!-- Header cố định trên cùng -->
+    <header class="sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200 shadow-sm pt-safe">
+      <div class="px-4 py-2.5 flex items-center justify-between gap-2">
+        <!-- Mã đề & Tiến độ -->
+        <div class="flex items-center gap-2">
+          <span id="quiz-exam-code" class="bg-slate-800 text-white text-xs font-bold px-2.5 py-1.5 rounded-xl">
+            Mã 101
+          </span>
+          <button type="button" onclick="toggleGridModal(true)"
+            class="flex items-center gap-1.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs sm:text-sm font-bold active:scale-95 transition">
+            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z"/>
+            </svg>
+            <span id="progress-text">0/40</span>
+          </button>
+        </div>
+
+        <!-- Đồng hồ đếm ngược -->
+        <div id="timer-badge" class="flex items-center gap-1.5 bg-slate-100 text-slate-800 px-3 py-1.5 rounded-xl font-mono font-bold text-sm sm:text-base border border-slate-200">
+          <svg class="w-4 h-4 text-emerald-700" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"/>
+          </svg>
+          <span id="timer-display">45:00</span>
+        </div>
+
+        <!-- Nút Nộp bài -->
+        <button type="button" onclick="requestSubmitQuiz()"
+          class="bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white text-xs sm:text-sm font-bold px-3.5 py-2 rounded-xl shadow-sm active:scale-95 transition">
+          Nộp bài
+        </button>
+      </div>
+
+      <!-- Dải điều hướng cuộn ngang nhanh tới từng câu -->
+      <div id="quick-nav-strip" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar px-4 py-2 bg-slate-50 border-t border-slate-100">
+        <!-- Render bằng JS -->
+      </div>
+    </header>
+
+    <!-- Nội dung câu hỏi hiện tại -->
+    <main class="flex-1 p-4 sm:p-6 pb-28 overflow-y-auto">
+      <div class="bg-white rounded-3xl p-5 sm:p-7 shadow-sm border border-slate-200/80">
+        <div class="flex items-center justify-between gap-2 mb-3">
+          <span id="question-number-badge" class="inline-block bg-emerald-100 text-emerald-900 font-extrabold text-xs sm:text-sm px-3 py-1 rounded-xl">
+            Câu 1 / 40
+          </span>
+          <span id="original-q-badge" class="text-xs font-medium text-slate-400">
+            Đề cương: Câu 1
+          </span>
+        </div>
+
+        <!-- Nội dung câu hỏi -->
+        <h2 id="question-text" class="text-base sm:text-lg font-bold text-slate-900 leading-relaxed mb-6">
+          Đang tải câu hỏi...
+        </h2>
+
+        <!-- Danh sách 4 đáp án chạm lớn -->
+        <div id="options-container" class="space-y-3">
+          <!-- Render bằng JS -->
+        </div>
+      </div>
+    </main>
+
+    <!-- Thanh điều hướng đáy cố định (Thao tác một ngón cái) -->
+    <footer class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 pb-safe">
+      <div class="max-w-2xl mx-auto flex items-center justify-between gap-3">
+        <button type="button" id="btn-prev" onclick="prevQuestion()"
+          class="flex-1 min-h-[50px] bg-slate-100 hover:bg-slate-200 disabled:opacity-40 disabled:pointer-events-none text-slate-800 font-bold text-base rounded-2xl flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M15 19l-7-7 7-7"/>
+          </svg>
+          <span>Câu trước</span>
+        </button>
+
+        <button type="button" onclick="toggleGridModal(true)"
+          class="min-h-[50px] px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-2xl flex items-center justify-center active:scale-95 transition"
+          aria-label="Danh sách câu hỏi">
+          <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/>
+          </svg>
+        </button>
+
+        <button type="button" id="btn-next" onclick="nextQuestion()"
+          class="flex-1 min-h-[50px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-base rounded-2xl flex items-center justify-center gap-2 active:scale-[0.98] transition">
+          <span id="btn-next-label">Câu tiếp</span>
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M9 5l7 7-7 7"/>
+          </svg>
+        </button>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== MODAL LƯỚI CÂU HỎI NHANH ==================== -->
+  <div id="grid-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="bg-white w-full max-w-lg rounded-t-3xl sm:rounded-3xl p-5 sm:p-6 max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between pb-3 border-b border-slate-100">
+        <div>
+          <h3 class="text-lg font-extrabold text-slate-900">Bảng theo dõi câu hỏi</h3>
+          <p class="text-xs text-slate-500 mt-0.5">Chạm vào số câu để chuyển nhanh</p>
+        </div>
+        <button type="button" onclick="toggleGridModal(false)"
+          class="w-10 h-10 rounded-full bg-slate-100 hover:bg-slate-200 flex items-center justify-center text-slate-600 font-bold">
+          ✕
+        </button>
+      </div>
+
+      <!-- Chú thích màu -->
+      <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 py-3">
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded-md bg-emerald-600 inline-block"></span> Đã làm
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded-md bg-slate-100 border border-slate-300 inline-block"></span> Chưa làm
+        </div>
+        <div class="flex items-center gap-1.5">
+          <span class="w-3.5 h-3.5 rounded-md ring-2 ring-amber-500 bg-white inline-block"></span> Đang xem
+        </div>
+      </div>
+
+      <!-- Lưới nút số câu -->
+      <div id="modal-grid-container" class="grid grid-cols-5 sm:grid-cols-6 gap-2.5 overflow-y-auto py-2 pr-1">
+        <!-- Render bằng JS -->
+      </div>
+
+      <div class="pt-4 mt-2 border-t border-slate-100 pb-safe">
+        <button type="button" onclick="toggleGridModal(false); requestSubmitQuiz();"
+          class="w-full min-h-[48px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl">
+          Nộp bài ngay
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MODAL XÁC NHẬN NỘP BÀI ==================== -->
+  <div id="confirm-modal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="bg-white w-full max-w-sm rounded-3xl p-6 shadow-2xl text-center">
+      <div class="w-14 h-14 rounded-2xl bg-amber-100 text-amber-600 flex items-center justify-center mx-auto mb-4">
+        <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"/>
+        </svg>
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-900 mb-2">Xác nhận nộp bài?</h3>
+      <p id="confirm-modal-desc" class="text-sm text-slate-600 leading-relaxed mb-6">
+        Bạn vẫn còn câu hỏi chưa trả lời. Bạn có chắc chắn muốn kết thúc và chấm điểm ngay bây giờ?
+      </p>
+      <div class="flex gap-3">
+        <button type="button" onclick="closeConfirmModal()"
+          class="flex-1 min-h-[48px] bg-slate-100 hover:bg-slate-200 text-slate-800 font-bold rounded-2xl active:scale-95 transition">
+          Làm tiếp
+        </button>
+        <button type="button" onclick="closeConfirmModal(); finishQuiz(false);"
+          class="flex-1 min-h-[48px] bg-emerald-700 hover:bg-emerald-800 text-white font-bold rounded-2xl active:scale-95 transition">
+          Nộp bài
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== MÀN HÌNH 3: KẾT QUẢ & CHẤM ĐIỂM ==================== -->
+  <div id="result-screen" class="hidden flex-1 max-w-2xl w-full mx-auto p-4 sm:p-6 pb-24">
+    <!-- Thẻ điểm tổng quan -->
+    <div class="bg-gradient-to-br from-slate-900 via-emerald-950 to-emerald-900 text-white rounded-3xl p-6 shadow-xl mb-5 text-center relative overflow-hidden">
+      <div id="timeout-banner" class="hidden mb-3 inline-block bg-red-500/20 border border-red-400/40 text-red-200 text-xs font-bold px-3 py-1 rounded-full">
+        ⏰ Đã hết thời gian làm bài - Hệ thống tự động thu bài
+      </div>
+
+      <div class="text-emerald-300 text-xs font-bold uppercase tracking-wider mb-1">
+        KẾT QUẢ BÀI THI • <span id="result-exam-code">MÃ ĐỀ 101</span>
+      </div>
+      
+      <div class="my-3 flex items-baseline justify-center gap-1">
+        <span id="result-score" class="text-5xl sm:text-6xl font-black tracking-tight text-amber-400">8.50</span>
+        <span class="text-xl font-bold text-emerald-200">/ 10</span>
+      </div>
+
+      <p id="result-feedback" class="text-sm sm:text-base font-medium text-emerald-100 mb-5">
+        Rất tốt! Bạn đã nắm vững kiến thức trọng tâm.
+      </p>
+
+      <!-- Thống kê 4 chỉ số -->
+      <div class="grid grid-cols-4 gap-2 bg-white/10 backdrop-blur-sm rounded-2xl p-3 text-center">
+        <div>
+          <div id="stat-correct" class="text-lg sm:text-xl font-extrabold text-emerald-400">0</div>
+          <div class="text-[11px] text-slate-300">Câu đúng</div>
+        </div>
+        <div class="border-l border-white/10">
+          <div id="stat-wrong" class="text-lg sm:text-xl font-extrabold text-rose-400">0</div>
+          <div class="text-[11px] text-slate-300">Câu sai</div>
+        </div>
+        <div class="border-l border-white/10">
+          <div id="stat-unanswered" class="text-lg sm:text-xl font-extrabold text-amber-300">0</div>
+          <div class="text-[11px] text-slate-300">Bỏ trống</div>
+        </div>
+        <div class="border-l border-white/10">
+          <div id="stat-time" class="text-lg sm:text-xl font-extrabold text-sky-300">00:00</div>
+          <div class="text-[11px] text-slate-300">Thời gian</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Thanh hành động & Bộ lọc xem lại -->
+    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+      <div class="flex bg-white p-1.5 rounded-2xl border border-slate-200 shadow-xs">
+        <button type="button" onclick="filterReview('all')" id="filter-all"
+          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white transition">
+          Tất cả
+        </button>
+        <button type="button" onclick="filterReview('wrong')" id="filter-wrong"
+          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          Câu sai / Trống
+        </button>
+        <button type="button" onclick="filterReview('correct')" id="filter-correct"
+          class="flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition">
+          Câu đúng
+        </button>
+      </div>
+
+      <button type="button" onclick="resetToSetup()"
+        class="min-h-[46px] px-5 bg-amber-500 hover:bg-amber-600 active:bg-amber-700 text-slate-950 font-extrabold text-sm rounded-2xl shadow-sm flex items-center justify-center gap-2 active:scale-95 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+        </svg>
+        <span>Làm lại đề khác</span>
+      </button>
+    </div>
+
+    <!-- Danh sách chi tiết từng câu đã chấm -->
+    <div id="review-container" class="space-y-4">
+      <!-- Render bằng JS -->
+    </div>
+
+    <!-- Nút nổi cố định dưới cùng để làm đề mới nhanh -->
+    <div class="fixed bottom-0 left-0 right-0 z-20 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 pb-safe">
+      <div class="max-w-2xl mx-auto">
+        <button type="button" onclick="resetToSetup()"
+          class="w-full min-h-[50px] bg-emerald-700 hover:bg-emerald-800 active:bg-emerald-900 text-white font-bold text-base rounded-2xl shadow-md flex items-center justify-center gap-2 active:scale-[0.99] transition">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/>
+          </svg>
+          <span>Làm lại đề khác</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * NGÂN HÀNG 60 CÂU HỎI CHUẨN TỪ TỆP ĐỀ CƯƠNG ÔN TẬP KTCK I - GDQP-AN KHỐI 12 (2026-2027)
+     * TRƯỜNG THPT HẬU NGHĨA
+     * Tuyệt đối giữ nguyên nội dung câu hỏi và 4 phương án A, B, C, D từ tài liệu gốc.
+     */
+    const QUESTION_BANK = [
+      {
+        id: 1,
+        question: "Quân đội nhân dân của nước Cộng hòa xã hội chủ nghĩa Việt Nam, đặt dưới sự lãnh đạo trực tiếp, thống nhất của",
+        options: [
+          "Đảng Cộng sản Việt Nam.",
+          "Mặt trận Tổ quốc Việt Nam.",
+          "Quốc hội nước Việt Nam.",
+          "Chính phủ Việt Nam."
+        ],
+        correctIndex: 0,
+        explanation: "Quân đội nhân dân Việt Nam đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng Cộng sản Việt Nam."
+      },
+      {
+        id: 2,
+        question: "Hiện nay, trên toàn lãnh thổ Việt Nam có bao nhiêu quân khu?",
+        options: [
+          "6 quân khu.",
+          "7 quân khu.",
+          "8 quân khu.",
+          "9 quân khu."
+        ],
+        correctIndex: 1,
+        explanation: "Hiện nay cả nước có 7 quân khu: Quân khu 1, Quân khu 2, Quân khu 3, Quân khu 4, Quân khu 5, Quân khu 7 và Quân khu 9."
+      },
+      {
+        id: 3,
+        question: "Quân đội nhân dân của nước Cộng hòa xã hội chủ nghĩa Việt Nam đặt dưới sự chỉ huy và điều hành của",
+        options: [
+          "Tổng bí thư Đảng Cộng sản Việt Nam.",
+          "Chủ tịch Quốc hội.",
+          "Thủ tướng chính phủ.",
+          "Bộ trưởng Bộ Quốc phòng."
+        ],
+        correctIndex: 3,
+        explanation: "Bộ trưởng Bộ Quốc phòng là người chỉ huy, điều hành cao nhất trong Quân đội nhân dân và Dân quân tự vệ."
+      },
+      {
+        id: 4,
+        question: "Lực lượng công an nhân dân Việt Nam được đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của",
+        options: [
+          "Đảng Cộng sản Việt Nam.",
+          "Mặt trận Tổ quốc Việt Nam.",
+          "Quốc hội nước Việt Nam.",
+          "Chính phủ Việt Nam."
+        ],
+        correctIndex: 0,
+        explanation: "Công an nhân dân Việt Nam đặt dưới sự lãnh đạo tuyệt đối, trực tiếp về mọi mặt của Đảng Cộng sản Việt Nam."
+      },
+      {
+        id: 5,
+        question: "Cơ quan nào dưới đây thuộc hệ thống tổ chức của quân đội nhân dân Việt Nam?",
+        options: [
+          "Viện kiểm sát nhân dân.",
+          "Tổng cục công nghiệp quốc phòng.",
+          "Tòa án nhân dân.",
+          "Tổng cục biển đảo và hải đảo Việt Nam."
+        ],
+        correctIndex: 1,
+        explanation: "Tổng cục Công nghiệp quốc phòng là cơ quan trực thuộc Bộ Quốc phòng, thuộc hệ thống tổ chức của QĐND Việt Nam."
+      },
+      {
+        id: 6,
+        question: "Trong hệ thống tổ chức của quân đội nhân dân Việt Nam, cơ quan nào có chức năng đảm bảo trình độ sẵn sàng chiến đấu của lực lượng vũ trang và điều hành các hoạt động quân sự trong thời bình, thời chiến?",
+        options: [
+          "Tổng cục chính trị.",
+          "Bộ Tổng tham mưu.",
+          "Tổng cục Hậu cần.",
+          "Tổng cục Kĩ thuật."
+        ],
+        correctIndex: 1,
+        explanation: "Bộ Tổng tham mưu là cơ quan chỉ huy, điều hành lực lượng vũ trang và bảo đảm trình độ sẵn sàng chiến đấu."
+      },
+      {
+        id: 7,
+        question: "Trong hệ thống tổ chức của quân đội nhân dân Việt Nam, cơ quan nào đảm nhiệm công tác Đảng, công tác chính trị trong toàn quân?",
+        options: [
+          "Tổng cục chính trị.",
+          "Bộ Tổng tham mưu.",
+          "Tổng cục Hậu cần.",
+          "Tổng cục Kĩ thuật."
+        ],
+        correctIndex: 0,
+        explanation: "Tổng cục Chính trị đảm nhiệm công tác Đảng, công tác chính trị trong toàn quân."
+      },
+      {
+        id: 8,
+        question: "Trong hệ thống tổ chức của quân đội nhân dân Việt Nam, cơ quan nào có chức năng đảm bảo vật chất, quân y, vận tải cho toàn quân?",
+        options: [
+          "Tổng cục chính trị.",
+          "Bộ Tổng tham mưu.",
+          "Tổng cục Hậu cần.",
+          "Tổng cục Kĩ thuật."
+        ],
+        correctIndex: 2,
+        explanation: "Tổng cục Hậu cần bảo đảm vật chất, quân nhu, quân y, doanh trại, xăng dầu, vận tải cho toàn quân."
+      },
+      {
+        id: 9,
+        question: "Trong hệ thống tổ chức của quân đội nhân dân Việt Nam, cơ quan nào có chức năng đảm bảo vũ khí, trang bị, kĩ thuật, phương tiện chiến tranh cho toàn quân?",
+        options: [
+          "Tổng cục chính trị.",
+          "Bộ Tổng tham mưu.",
+          "Tổng cục Hậu cần.",
+          "Tổng cục Kĩ thuật."
+        ],
+        correctIndex: 3,
+        explanation: "Tổng cục Kĩ thuật có chức năng bảo đảm vũ khí, trang bị kĩ thuật, phương tiện chiến tranh cho toàn quân."
+      },
+      {
+        id: 10,
+        question: "Trong hệ thống tổ chức của quân đội nhân dân Việt Nam, quân khu được hiểu là",
+        options: [
+          "tổ chức quân sự theo lãnh thổ, trực thuộc Bộ Quốc phòng.",
+          "đơn vị tác chiến chiến dịch hoặc chiến dịch – chiến thuật.",
+          "bộ phận quân đội hoạt động ở môi trường địa lí nhất định.",
+          "các đơn vị bộ đội chuyên môn, ví dụ: pháp binh, công binh…"
+        ],
+        correctIndex: 0,
+        explanation: "Quân khu là tổ chức quân sự theo lãnh thổ, trực thuộc Bộ Quốc phòng."
+      },
+      {
+        id: 11,
+        question: "Trong hệ thống tổ chức của quân đội nhân dân Việt Nam, quân chủng được hiểu là",
+        options: [
+          "tổ chức quân sự theo lãnh thổ, trực thuộc Bộ Quốc phòng.",
+          "đơn vị tác chiến chiến dịch hoặc chiến dịch – chiến thuật.",
+          "bộ phận quân đội hoạt động ở môi trường địa lí nhất định.",
+          "các đơn vị bộ đội chuyên môn, ví dụ: pháp binh, công binh…"
+        ],
+        correctIndex: 2,
+        explanation: "Quân chủng là bộ phận quân đội hoạt động ở môi trường địa lí nhất định (Lục quân, Hải quân, Phòng không - Không quân)."
+      },
+      {
+        id: 12,
+        question: "Hệ thống bậc hàm của sĩ quan Quân đội nhân dân Việt Nam bao gồm bao nhiêu cấp, bậc?",
+        options: [
+          "3 cấp, 12 bậc.",
+          "2 cấp, 8 bậc.",
+          "1 cấp, 4 bậc.",
+          "4 cấp, 16 bậc."
+        ],
+        correctIndex: 0,
+        explanation: "Gồm 3 cấp (Úy, Tá, Tướng) và 12 bậc (mỗi cấp 4 bậc)."
+      },
+      {
+        id: 13,
+        question: "Sĩ quan cấp úy trong Quân đội nhân dân Việt Nam có bao nhiêu bậc?",
+        options: [
+          "1",
+          "2",
+          "3",
+          "4"
+        ],
+        correctIndex: 3,
+        explanation: "Sĩ quan cấp úy có 4 bậc: Thiếu úy, Trung úy, Thượng úy, Đại úy."
+      },
+      {
+        id: 14,
+        question: "Chức năng của Bộ Công an là",
+        options: [
+          "quản lí nhà nước về bảo vệ an ninh quốc gia, trật tự, an toàn xã hội, xây dựng nền an ninh nhân dân, nền quốc phòng toàn dân và các lực lượng công an, quân đội.",
+          "quản lí nhà nước về bảo vệ an ninh quốc gia, an ninh xã hội, xây dựng các lực lượng công an.",
+          "quản lí nhà nước về bảo vệ an ninh quốc gia, trật tự, an toàn xã hội, xây dựng nền an ninh nhân dân.",
+          "quản lí nhà nước về bảo vệ an ninh quốc gia, trật tự, an toàn xã hội, xây dựng nền an ninh nhân dân và các lực lượng công an."
+        ],
+        correctIndex: 3,
+        explanation: "Bộ Công an quản lí nhà nước về bảo vệ an ninh quốc gia, trật tự an toàn xã hội, xây dựng nền an ninh nhân dân và lực lượng CAND."
+      },
+      {
+        id: 15,
+        question: "Lực lượng Công an nhân dân Việt Nam gồm lực lượng nào?",
+        options: [
+          "Lực lượng chủ lực và lực lượng địa phương.",
+          "Lực lượng An ninh và lực lượng Cảnh sát.",
+          "Công an trung ương và Công an địa phương.",
+          "Công an cơ động và Công an thường trực."
+        ],
+        correctIndex: 1,
+        explanation: "Công an nhân dân Việt Nam bao gồm lực lượng An ninh nhân dân và lực lượng Cảnh sát nhân dân."
+      },
+      {
+        id: 16,
+        question: "Sĩ quan nghiệp vụ Công an nhân dân Việt nam có bao nhiêu cấp, bao nhiêu bậc?",
+        options: [
+          "3 cấp, 12 bậc.",
+          "3 cấp, 15 bậc.",
+          "4 cấp, 12 bậc.",
+          "4 cấp, 15 bậc."
+        ],
+        correctIndex: 0,
+        explanation: "Sĩ quan nghiệp vụ CAND có 3 cấp (Úy, Tá, Tướng) và 12 bậc."
+      },
+      {
+        id: 17,
+        question: "Các cơ quan, tổ chức nào sau đây không thuộc hệ thống tổ chức Quân đội nhân dân Việt Nam?",
+        options: [
+          "Bộ Tổng Tham mưu.",
+          "Tổng Cục Chính trị.",
+          "Bộ Chỉ huy quân sự thành phố.",
+          "Hội Cựu chiến binh Việt Nam."
+        ],
+        correctIndex: 3,
+        explanation: "Hội Cựu chiến binh Việt Nam là tổ chức chính trị - xã hội, không thuộc hệ thống tổ chức Quân đội nhân dân."
+      },
+      {
+        id: 18,
+        question: "Cơ quan nào dưới đây không thuộc hệ thống tổ chức của quân đội nhân dân Việt Nam?",
+        options: [
+          "Tổng cục chính trị.",
+          "Tòa án quân sự trung ương.",
+          "Viện kiểm Nhân dân tối cao.",
+          "Tổng cục hậu cần."
+        ],
+        correctIndex: 2,
+        explanation: "Viện kiểm sát nhân dân tối cao là cơ quan tư pháp độc lập của Nhà nước, không thuộc hệ thống tổ chức của Quân đội."
+      },
+      {
+        id: 19,
+        question: "Quân hàm sĩ quan quân đội: ‘Ba sao - Hai gạch” là",
+        options: [
+          "Thiếu tá.",
+          "Trung tá.",
+          "Thượng tá.",
+          "Đại tá."
+        ],
+        correctIndex: 2,
+        explanation: "Cấp tá có 2 vạch dọc; 1 sao là Thiếu tá, 2 sao là Trung tá, 3 sao là Thượng tá, 4 sao là Đại tá."
+      },
+      {
+        id: 20,
+        question: "Cơ quan nào dưới đây không thuộc hệ thống tổ chức của công an nhân dân Việt Nam?",
+        options: [
+          "Tổng cục tình báo.",
+          "Bộ tư lệnh cảnh vệ.",
+          "Tòa án quân sự trung ương.",
+          "Bộ tư lệnh cảnh sát vũ trang."
+        ],
+        correctIndex: 2,
+        explanation: "Tòa án quân sự trung ương thuộc hệ thống tòa án trong Quân đội nhân dân, không thuộc Công an nhân dân."
+      },
+      {
+        id: 21,
+        question: "Ở Việt Nam, học viện nào dưới đây không thuộc hệ thống nhà trường quân đội?",
+        options: [
+          "Học viện Quốc phòng.",
+          "Học viện Lục quân.",
+          "Học viện Hải quân.",
+          "Học viện cảnh sát."
+        ],
+        correctIndex: 3,
+        explanation: "Học viện Cảnh sát nhân dân thuộc hệ thống nhà trường Công an nhân dân."
+      },
+      {
+        id: 22,
+        question: "Học viện Quân Y còn được gọi là",
+        options: [
+          "Trường Đại học Y Hà Nội.",
+          "Trường Đại học Y - Dược Lê Hữu Trác",
+          "Trường Đại học Y - Dược Đặng Văn Ngữ",
+          "Trường  Đại học Y - Dược Đặng Thuỳ Trâm."
+        ],
+        correctIndex: 1,
+        explanation: "Học viện Quân y có tên dân sự là Trường Đại học Y - Dược Lê Hữu Trác."
+      },
+      {
+        id: 23,
+        question: "Trường Đại học Ngô Quyền là tên gọi khác của",
+        options: [
+          "Trường sĩ quan Công binh.",
+          "Trường sĩ quan Thông tin.",
+          "Trường sĩ quan Tăng thiết giáp.",
+          "Trường sĩ quan Không quân."
+        ],
+        correctIndex: 0,
+        explanation: "Trường Sĩ quan Công binh có tên dân sự là Trường Đại học Ngô Quyền."
+      },
+      {
+        id: 24,
+        question: "Trường Đại học Nguyễn Huệ còn được gọi là",
+        options: [
+          "Trường Sĩ quan Lục quân 1.",
+          "Trường Sĩ quan Lục quân 2.",
+          "Trường Sĩ quan Pháo binh.",
+          "Trường Sĩ quan Đặc công."
+        ],
+        correctIndex: 1,
+        explanation: "Trường Sĩ quan Lục quân 2 có tên gọi khác là Trường Đại học Nguyễn Huệ (Lục quân 1 là ĐH Trần Quốc Tuấn)."
+      },
+      {
+        id: 25,
+        question: "Trường Sĩ quan kĩ thuật – quân sự còn được gọi là",
+        options: [
+          "Trường Đại học Trần Quốc Tuấn.",
+          "Trường Đại học Nguyễn Huệ.",
+          "Trường Đại học Chính trị.",
+          "Trường Đại học Trần Đại Nghĩa."
+        ],
+        correctIndex: 3,
+        explanation: "Trường Sĩ quan Kĩ thuật - Quân sự (Vin-Hem Pích) có tên dân sự là Trường Đại học Trần Đại Nghĩa."
+      },
+      {
+        id: 26,
+        question: "Học sinh THPT có thể đăng kí dự thi vào các trường thuộc hệ thống trường công an nhân dân khi có tuổi đời",
+        options: [
+          "không quá 25 tuổi.",
+          "từ 22 tuổi trở lên.",
+          "không quá 22 tuổi.",
+          "từ 25 tuổi trở lên."
+        ],
+        correctIndex: 2,
+        explanation: "Học sinh THPT dự thi vào các trường CAND có độ tuổi không quá 22 tuổi (trừ người dân tộc thiểu số không quá 25 tuổi)."
+      },
+      {
+        id: 27,
+        question: "Thí sinh là người dân tộc thiểu số có thể đăng kí dự thi vào các trường thuộc hệ thống trường công an nhân dân khi có tuổi đời",
+        options: [
+          "không quá 25 tuổi.",
+          "không quá 22 tuổi.",
+          "từ 22 tuổi trở lên.",
+          "không quá 30 tuổi."
+        ],
+        correctIndex: 0,
+        explanation: "Thí sinh là người dân tộc thiểu số được ưu tiên độ tuổi dự thi vào trường CAND không quá 25 tuổi."
+      },
+      {
+        id: 28,
+        question: "Nội dung nào sau đây không phản ánh đúng tiêu chuẩn và điều kiện tuyển chọn vào Công an nhân dân?",
+        options: [
+          "Trung thành với Tổ quốc, có phẩm chất, tư cách đạo đức tốt.",
+          "Có lí lịch bản thân và gia đình rõ ràng.",
+          "Thí sinh dự thi là học sinh THPT có tuổi đời không quá 25.",
+          "Có nguyện vọng phục vụ trong lực lượng Công an"
+        ],
+        correctIndex: 2,
+        explanation: "Học sinh THPT nói chung phải có tuổi đời không quá 22 (chỉ người dân tộc thiểu số mới áp dụng mức không quá 25)."
+      },
+      {
+        id: 29,
+        question: "Đối tượng tuyển sinh trong các trường quân đội không bao gồm đối tượng nào dưới đây?",
+        options: [
+          "Quân nhân tại ngũ là hạ sĩ quan, binh sĩ có từ 06 tháng tuổi quân trở lên.",
+          "Nam thanh niên ngoài quân đội (số lượng đăng khí dự thi không hạn chế).",
+          "Nữ thanh niên ngoài quân đội và nữ quân nhân (số lượng có quy định cụ thể).",
+          "Công nhân viên chức quốc phòng có thời gian phục vụ quân đội từ 06 tháng trở lên."
+        ],
+        correctIndex: 0,
+        explanation: "Theo quy định tuyển sinh quân sự (SGK GDQP-AN 12), hạ sĩ quan, binh sĩ tại ngũ phải có thời gian phục vụ từ 12 tháng trở lên (tính đến tháng 4 năm tuyển sinh), không phải 06 tháng."
+      },
+      {
+        id: 30,
+        question: "Nội dung nào dưới đây không phản ánh đúng tiêu chuẩn trúng tuyển vào các trường quân đội ở Việt Nam?",
+        options: [
+          "Có lí lịch chính trị của gia đình và bản thân rõ ràng; đủ điều kiện để kết nạp Đảng.",
+          "Tốt nghiệp THPT/ bổ túc THPT, thi tuyển sinh đủ điểm quy định vào trường thi.",
+          "Có phẩm chất đạo đức tốt, là Đoàn viên của Đoàn Thanh niên cộng sản Hồ Chí Minh.",
+          "Thí sinh (xét tuyển học bạ), có điểm trung bình năm lớp 12 đạt từ 6.0 trở lên."
+        ],
+        correctIndex: 3,
+        explanation: "Các trường sĩ quan, học viện quân đội không tuyển sinh bằng phương thức xét học bạ mức điểm trung bình 6.0."
+      },
+      {
+        id: 31,
+        question: "Tập đoàn __________ đã thực hiện chương trình cải tạo xã hội theo mô hình cực đoan, khiến đất nước Chùa Tháp rơi vào cảnh hỗn loạn.",
+        options: [
+          "Pol Pot – leng Sary.",
+          "Campuchia.",
+          "Hitler.",
+          "Donal."
+        ],
+        correctIndex: 0,
+        explanation: "Tập đoàn phản động Pol Pot - Ieng Sary (Khmer Đỏ) đã thi hành chính sách diệt chủng tàn bạo tại Campuchia."
+      },
+      {
+        id: 32,
+        question: "Mặt trận Đoàn kết dân tộc cứu nước Campuchia ra đời vào",
+        options: [
+          "30/4/1977.",
+          "2/12/1978.",
+          "6/5/1954.",
+          "3/11/1956."
+        ],
+        correctIndex: 1,
+        explanation: "Ngày 02/12/1978, Mặt trận Đoàn kết dân tộc cứu nước Campuchia chính thức ra đời."
+      },
+      {
+        id: 33,
+        question: "Pol Pot cho quân đổ bộ đánh chiếm đảo Phú Quốc vào thời gian nào?",
+        options: [
+          "Trước ngày 19/3/1976.",
+          "Sau ngày 19/3/1976.",
+          "Trước ngày 30/4/1977.",
+          "Sau ngày 30/4/1977."
+        ],
+        correctIndex: 2,
+        explanation: "Ngay từ đầu tháng 5/1975 (trước mốc 30/4/1977), quân Pol Pot đã đổ bộ đánh chiếm đảo Phú Quốc và đảo Thổ Chu của Việt Nam."
+      },
+      {
+        id: 34,
+        question: "Thủ đô Phnom Penh được giải phóng vào",
+        options: [
+          "7/1/1979.",
+          "3/2/1954.",
+          "30/4/1975.",
+          "19/8/1979."
+        ],
+        correctIndex: 0,
+        explanation: "Ngày 07/01/1979, quân tình nguyện Việt Nam cùng lực lượng vũ trang cách mạng Campuchia giải phóng thủ đô Phnom Penh."
+      },
+      {
+        id: 35,
+        question: "Ai là người kí Sắc lệnh 29 – LCT?",
+        options: [
+          "Tổng bí thư Nông Đức Mạnh.",
+          "Chủ tịch nước Tôn Đức Thắng.",
+          "Chủ tịch Hồ Chí Minh.",
+          "Thủ tướng Phạm Minh Chính."
+        ],
+        correctIndex: 1,
+        explanation: "Chủ tịch nước Tôn Đức Thắng đã ký Sắc lệnh số 29-LCT ban bố lệnh Tổng động viên toàn quốc."
+      },
+      {
+        id: 36,
+        question: "Sắc lệnh 29 – LCT được kí vào thời gian",
+        options: [
+          "5/3/1979.",
+          "3/5/1979.",
+          "17/2/1979.",
+          "19/1/1979."
+        ],
+        correctIndex: 0,
+        explanation: "Ngày 05/03/1979, Chủ tịch nước Tôn Đức Thắng ký Sắc lệnh 29-LCT về việc Tổng động viên trong cả nước để bảo vệ Tổ quốc."
+      },
+      {
+        id: 37,
+        question: "Năm ___________ chính quyền Trung Quốc đưa quân đánh, chiếm đóng trái phép nhóm đảo phía Đông quần đảo Hoàng Sa.",
+        options: [
+          "1956.",
+          "1974.",
+          "1979.",
+          "1982."
+        ],
+        correctIndex: 0,
+        explanation: "Năm 1956, Trung Quốc chiếm đóng trái phép nhóm đảo phía Đông (nhóm An Vĩnh); đến năm 1974 chiếm nốt nhóm phía Tây quần đảo Hoàng Sa."
+      },
+      {
+        id: 38,
+        question: "Trong cuộc đấu tranh bảo vệ chủ quyền biển, đảo, Việt Nam nhất quán giải quyết các tranh chấp bằng biện pháp",
+        options: [
+          "nhất quán với các chủ trương của Đảng và Nhà nước.",
+          "quyết tử cho Tổ quốc quyết sinh.",
+          "hòa bình, phù hợp với luật pháp quốc tế.",
+          "tuyên bố chủ quyền biển đảo."
+        ],
+        correctIndex: 2,
+        explanation: "Việt Nam kiên trì giải quyết mọi tranh chấp trên biển bằng biện pháp hòa bình, trên cơ sở luật pháp quốc tế (đặc biệt là UNCLOS 1982)."
+      },
+      {
+        id: 39,
+        question: "Đối với quần đảo Trường Sa, có ____ nước, ______ bên tuyên bố chủ quyền toàn bộ hay một phần đảo này.",
+        options: [
+          "6;7.",
+          "4;5.",
+          "3;4.",
+          "5; 6."
+        ],
+        correctIndex: 3,
+        explanation: "Có 5 nước, 6 bên tuyên bố chủ quyền toàn bộ hoặc một phần đối với quần đảo Trường Sa (Việt Nam, Trung Quốc, Đài Loan, Philippines, Malaysia, Brunei)."
+      },
+      {
+        id: 40,
+        question: "Nhân ngày Thương binh – Liệt sĩ 27/7, người dân thường dâng hương, dâng hoa cho các anh hùng liệt sĩ tại nghĩa trang liệt sĩ ở địa phương. Đây là hành động",
+        options: [
+          "tri ân với người có công với đất nước.",
+          "sẵn sàng tham gia bảo vệ vững chắc độc lập, chủ quyền của Tổ quốc.",
+          "học tập, tìm hiểu đường lối, chủ trương của Đảng.",
+          "phụng dưỡng bà mẹ Việt Nam anh hùng."
+        ],
+        correctIndex: 0,
+        explanation: "Dâng hương tưởng niệm anh hùng liệt sĩ ngày 27/7 thể hiện đạo lí 'Uống nước nhớ nguồn', tri ân người có công với đất nước."
+      },
+      {
+        id: 41,
+        question: "Mục tiêu của các thế lực thù địch thực hiện \"Diễn biến hoà bình\" chống phá cách mạng Việt Nam",
+        options: [
+          "Xóa bỏ chế độ XHCN, chuyển hoá nước ta theo con đường tư bản chủ nghĩa.",
+          "Xoá bỏ sự lãnh đạo của Đảng và buộc ta lệ thuộc vào chúng.",
+          "Xoá bỏ vai trò lãnh đạo của Đảng, xoá bỏ chế độ XHCN.",
+          "Xoá bỏ nhà nước XHCN và buộc ta chấp nhận các điều kiện của chúng."
+        ],
+        correctIndex: 2,
+        explanation: "Mục tiêu xuyên suốt của chiến lược 'Diễn biến hòa bình' là xóa bỏ vai trò lãnh đạo của Đảng Cộng sản Việt Nam và xóa bỏ chế độ XHCN ở nước ta."
+      },
+      {
+        id: 42,
+        question: "Một trong những nội dung kẻ thù thực hiện chống phá ta về chính trị:",
+        options: [
+          "Phá vỡ khối đại đoàn kết toàn dân của các tổ chức chính trị.",
+          "Chia rẽ nội bộ, kích động gây rối loạn các tổ chức trong xã hội.",
+          "Cô lập Đảng Cộng sản Việt Nam, Nhà nước XHCN với quân đội và nhân dân.",
+          "Kích động đòi thực hiện chế độ \"đa nguyên chính trị, đa Đảng đối lập\"."
+        ],
+        correctIndex: 3,
+        explanation: "Về chính trị, các thế lực thù địch kích động đòi thực hiện chế độ 'đa nguyên chính trị, đa đảng đối lập', tự do hóa mọi mặt đời sống xã hội."
+      },
+      {
+        id: 43,
+        question: "Bạo loạn lật đổ gồm có những hình thức nào:",
+        options: [
+          "Bạo loạn chính trị kết hợp với đấu tranh vũ trang và gây rối.",
+          "Bạo loạn vũ trang kết hợp với bạo loạn chính trị và gây rối.",
+          "Bạo loạn chính trị, bạo loạn vũ trang, kết hợp bạo loạn chính trị với vũ trang.",
+          "Bạo loạn chính trị kết hợp với gây rối và vũ trang."
+        ],
+        correctIndex: 2,
+        explanation: "Bạo loạn lật đổ gồm 3 hình thức: bạo loạn chính trị, bạo loạn vũ trang và bạo loạn chính trị kết hợp với vũ trang."
+      },
+      {
+        id: 44,
+        question: "Một trong những nội dung chống phá về chính trị trong chiến lược \"Diễn biến hoà bình\"",
+        options: [
+          "Chia rẽ mối quan hệ giữa Đảng với nhân dân và khối đại đoàn kết toàn dân tộc",
+          "Phủ định Chủ nghĩa Mác - Lênin, tư tưởng Hồ Chí Minh và đường lối của Đảng",
+          "Đối lập nhiệm vụ kinh tế- xã hội và quốc phòng - an ninh",
+          "Đối lập Chủ nghĩa Mác - Lênin và tư tưởng Hồ Chí Minh"
+        ],
+        correctIndex: 0,
+        explanation: "Chống phá về chính trị tập trung chia rẽ mối quan hệ máu thịt giữa Đảng với nhân dân và khối đại đoàn kết toàn dân tộc."
+      },
+      {
+        id: 45,
+        question: "Âm mưu của chiến lược \"Diễn biến hoà bình\" là gì?",
+        options: [
+          "Xoá bỏ vai trò lãnh đạo của Đảng cộng sản Việt Nam.",
+          "Lái nước ta đi theo con đường chủ nghĩa dân tộc",
+          "Xoá bỏ vai trò lãnh đạo của chủ nghĩa tư bản.",
+          "Lái nước ta đi theo con đường xã hội chủ nghĩa"
+        ],
+        correctIndex: 0,
+        explanation: "Âm mưu cơ bản của 'Diễn biến hòa bình' đối với Việt Nam là xóa bỏ vai trò lãnh đạo của Đảng Cộng sản Việt Nam."
+      },
+      {
+        id: 46,
+        question: "Các thế lực thù địch thực hiện bao nhiêu thủ đoạn trong \"Diễn biến hoà bình\"?",
+        options: [
+          "3",
+          "4",
+          "6",
+          "5"
+        ],
+        correctIndex: 2,
+        explanation: "Các thế lực thù địch thực hiện 6 thủ đoạn chống phá toàn diện trên các lĩnh vực."
+      },
+      {
+        id: 47,
+        question: "Các thế lực thù địch thực hiện thủ đoạn \"Diễn biến hoà bình\" trong bao nhiêu lĩnh vực?",
+        options: [
+          "3",
+          "4",
+          "6",
+          "5"
+        ],
+        correctIndex: 2,
+        explanation: "Gồm 6 lĩnh vực: Kinh tế; Chính trị; Tư tưởng - văn hóa; Dân tộc - tôn giáo; Quốc phòng - an ninh; Đối ngoại."
+      },
+      {
+        id: 48,
+        question: "Trong quá trình bạo loạn, bọn phản động tìm mọi cách để:",
+        options: [
+          "Mở rộng quy mô, lực lượng, kêu gọi nước ngoài can thiệp.",
+          "Mở rộng phạm vi, quy mô, lực lượng, kêu gọi tài trợ của nước ngoài.",
+          "Mở rộng phạm vi, quy mô, lực lượng, đập phá trụ sở, uy hiếp chính quyền địa phương.",
+          "Mở rộng phạm vi, quy mô, lực lượng, đập phá trụ sở, lật đổ chính quyền địa phương."
+        ],
+        correctIndex: 2,
+        explanation: "Trong quá trình bạo loạn, bọn phản động tìm mọi cách mở rộng phạm vi, quy mô, lực lượng, đập phá trụ sở, uy hiếp chính quyền địa phương."
+      },
+      {
+        id: 49,
+        question: "Quần đảo Hoàng Sa hiện nay thuộc tỉnh nào?",
+        options: [
+          "Tỉnh Quảng Ngãi.",
+          "Tỉnh Quảng Nam.",
+          "Thành phố Đà Nẵng.",
+          "Tỉnh Bình Định."
+        ],
+        correctIndex: 2,
+        explanation: "Huyện đảo Hoàng Sa hiện nay trực thuộc Thành phố Đà Nẵng (quần đảo Trường Sa thuộc tỉnh Khánh Hòa)."
+      },
+      {
+        id: 50,
+        question: "Chống phá ta về tư tưởng-văn hóa trong chiến lược \"Diễn biến hoà bình\" bạo loạn lật đổ nhằm:",
+        options: [
+          "Xoá bỏ chủ nghĩa Mác - Lê nin và tư tưởng Hồ Chí Minh",
+          "Phá hoại sự đoàn kết của toàn đảng, toàn quân, toàn dân.",
+          "Phá hoại nguyên tắc tập trung dân chủ của Đảng và Nhà nước ta",
+          "Phá hoại, xuyên tạc đường lối đổi mới của Đảng và Nhà nước ta."
+        ],
+        correctIndex: 0,
+        explanation: "Chống phá trên mặt trận tư tưởng - văn hóa nhằm xóa bỏ nền tảng tư tưởng của Đảng là Chủ nghĩa Mác - Lênin và tư tưởng Hồ Chí Minh."
+      },
+      {
+        id: 51,
+        question: "Một trong những mục tiêu phòng chống chiến lược \"Diễn biến hoà bình\":",
+        options: [
+          "Bảo vệ vững chắc nhà nước XHCN.",
+          "Giữ vững ổn định chính trị - xã hội của đất nước",
+          "Bảo vệ vững chắc độc lập, chủ quyền của quốc gia, dân tộc",
+          "Bảo vệ vững chắc toàn vẹn lãnh thổ của Tổ quốc."
+        ],
+        correctIndex: 1,
+        explanation: "Một trong những mục tiêu quan trọng của phòng chống 'Diễn biến hòa bình', bạo loạn lật đổ là giữ vững ổn định chính trị - xã hội của đất nước."
+      },
+      {
+        id: 52,
+        question: "Nhiệm vụ phòng chống chiến lược \"Diễn biến hoà bình\", bạo loạn lật đổ được xác định là:",
+        options: [
+          "Nhiệm vụ cấp bách hàng đầu và là nhiệm vụ thường xuyên, lâu dài.",
+          "Nhiệm vụ chủ yếu trước mắt trong các nhiệm vụ Quốc phòng - An ninh ở nước ta hiện nay.",
+          "Nhiệm vụ cơ bản lâu dài trong các nhiệm vụ Quốc phòng - An ninh ở nước ta hiện nay.",
+          "Nhiệm vụ trọng tâm hàng đầu và là nhiệm vụ thường xuyên, lâu dài."
+        ],
+        correctIndex: 0,
+        explanation: "Đảng ta xác định phòng chống 'Diễn biến hòa bình', bạo loạn lật đổ là nhiệm vụ cấp bách hàng đầu trong các nhiệm vụ quốc phòng - an ninh hiện nay, đồng thời là nhiệm vụ thường xuyên, lâu dài."
+      },
+      {
+        id: 53,
+        question: "Trong quá trình bạo loạn, bọn phản động tìm mọi cách để:",
+        options: [
+          "Mở rộng quy mô, lực lượng, kêu gọi nước ngoài can thiệp.",
+          "Mở rộng phạm vi, quy mô, lực lượng, kêu gọi tài trợ của nước ngoài.",
+          "Mở rộng phạm vi, quy mô, lực lượng, đập phá trụ sở, uy hiếp chính quyền địa phương.",
+          "Mở rộng phạm vi, quy mô, lực lượng, đập phá trụ sở, lật đổ chính quyền địa phương."
+        ],
+        correctIndex: 2,
+        explanation: "Câu 53 trong đề cương ôn tập: Bọn phản động tìm mọi cách mở rộng phạm vi, quy mô, lực lượng, đập phá trụ sở, uy hiếp chính quyền địa phương."
+      },
+      {
+        id: 54,
+        question: "Quần đảo Hoàng Sa hiện nay thuộc tỉnh nào?",
+        options: [
+          "Tỉnh Quảng Ngãi.",
+          "Tỉnh Quảng Nam.",
+          "Thành phố Đà Nẵng.",
+          "Tỉnh Bình Định."
+        ],
+        correctIndex: 2,
+        explanation: "Câu 54 trong đề cương ôn tập: Quần đảo Hoàng Sa thuộc Thành phố Đà Nẵng."
+      },
+      {
+        id: 55,
+        question: "Chống phá ta về tư tưởng-văn hóa trong chiến lược \"Diễn biến hoà bình\" bạo loạn lật đổ nhằm:",
+        options: [
+          "Xoá bỏ chủ nghĩa Mác - Lê nin và tư tưởng Hồ Chí Minh",
+          "Phá hoại sự đoàn kết của toàn đảng, toàn quân, toàn dân.",
+          "Phá hoại nguyên tắc tập trung dân chủ của Đảng và Nhà nước ta",
+          "Phá hoại, xuyên tạc đường lối đổi mới của Đảng và Nhà nước ta."
+        ],
+        correctIndex: 0,
+        explanation: "Câu 55 trong đề cương ôn tập: Mục đích nhằm xóa bỏ chủ nghĩa Mác - Lênin và tư tưởng Hồ Chí Minh."
+      },
+      {
+        id: 56,
+        question: "Một trong những mục tiêu phòng chống chiến lược \"Diễn biến hoà bình\":",
+        options: [
+          "Bảo vệ vững chắc nhà nước XHCN.",
+          "Giữ vững ổn định chính trị - xã hội của đất nước",
+          "Bảo vệ vững chắc độc lập, chủ quyền của quốc gia, dân tộc",
+          "Bảo vệ vững chắc toàn vẹn lãnh thổ của Tổ quốc."
+        ],
+        correctIndex: 1,
+        explanation: "Câu 56 trong đề cương ôn tập: Giữ vững ổn định chính trị - xã hội của đất nước."
+      },
+      {
+        id: 57,
+        question: "Nhiệm vụ phòng chống chiến lược \"Diễn biến hoà bình\", bạo loạn lật đổ được xác định là:",
+        options: [
+          "Nhiệm vụ cấp bách hàng đầu và là nhiệm vụ thường xuyên, lâu dài.",
+          "Nhiệm vụ chủ yếu trước mắt trong các nhiệm vụ Quốc phòng - An ninh ở nước ta hiện nay.",
+          "Nhiệm vụ cơ bản lâu dài trong các nhiệm vụ Quốc phòng - An ninh ở nước ta hiện nay.",
+          "Nhiệm vụ trọng tâm hàng đầu và là nhiệm vụ thường xuyên, lâu dài."
+        ],
+        correctIndex: 0,
+        explanation: "Câu 57 trong đề cương ôn tập: Là nhiệm vụ cấp bách hàng đầu và là nhiệm vụ thường xuyên, lâu dài."
+      },
+      {
+        id: 58,
+        question: "Kẻ thù thực hiện thủ đoạn diễn biến hoà bình phá hoại kinh tế của ta nhằm:",
+        options: [
+          "Đặt ra các điều kiện để buộc ta phải theo quỹ đạo của chúng.",
+          "Đặt ra các điều kiện và tạo cớ để tiến công quân sự.",
+          "Đặt ra các điều kiện để lật đổ hệ thống chính trị.",
+          "Đặt ra các điều kiện và gây sức ép về chính trị."
+        ],
+        correctIndex: 3,
+        explanation: "Thủ đoạn phá hoại kinh tế nhằm làm suy yếu kinh tế nước ta, từ đó đặt ra các điều kiện và gây sức ép về chính trị."
+      },
+      {
+        id: 59,
+        question: "Quan hệ giữa \"Diễn biến hoà bình\" và bạo loạn lật đổ như thế nào?",
+        options: [
+          "Diễn biến hoà bình tạo thời cơ cho bạo loạn lật đổ.",
+          "Diễn biến hoà bình là nguyên nhân của bạo loạn lật đổ.",
+          "Diễn biến hoà bình là quá trình tạo nên những điều kiện, thời cơ cho bạo loạn lật đổ.",
+          "Diễn biến hoà bình là quá trình tạo những điều kiện, thời cơ để kẻ thù tiến hành xâm lược."
+        ],
+        correctIndex: 2,
+        explanation: "'Diễn biến hòa bình' là quá trình tạo nên những điều kiện, thời cơ cho bạo loạn lật đổ."
+      },
+      {
+        id: 60,
+        question: "Thực hiện thủ đoạn \"Diễn biến hoà bình\" về văn hoá, kẻ thù tập trung tấn công:",
+        options: [
+          "Vào truyền thống yêu nước và giá trị của văn hoá Việt Nam.",
+          "Vào những sản phẩm văn hoá quý báu của dân tộc Việt Nam.",
+          "Vào bản sắc văn hoá và giá trị văn hoá của dân tộc Việt Nam.",
+          "Vào nền văn hoá mang bản sắc dân tộc Việt Nam."
+        ],
+        correctIndex: 2,
+        explanation: "Về văn hóa, kẻ thù tập trung tấn công vào bản sắc văn hóa và giá trị văn hóa của dân tộc Việt Nam, du nhập lối sống tư sản thực dụng."
+      }
+    ];
+
+    // ==================== TRẠNG THÁI ỨNG DỤNG ====================
+    let examState = {
+      examCode: 101,
+      questions: [],       // Danh sách câu hỏi đã bốc & xáo trộn cho đề thi hiện tại
+      userAnswers: [],     // Mảng lưu index đáp án người dùng chọn (null nếu chưa chọn)
+      currentIndex: 0,     // Câu hỏi đang hiển thị
+      totalSeconds: 2700,  // Tổng thời gian làm bài (giây)
+      remainingSeconds: 2700,
+      timerInterval: null,
+      startTime: null,
+      elapsedSeconds: 0,
+      currentFilter: 'all'
+    };
+
+    const OPTION_LABELS = ['A', 'B', 'C', 'D'];
+
+    // Khởi tạo mã đề ngẫu nhiên ban đầu
+    function generateExamCode() {
+      return Math.floor(100 + Math.random() * 900);
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      examState.examCode = generateExamCode();
+      document.getElementById('preview-exam-code').textContent = `Mã đề: ${examState.examCode}`;
+    });
+
+    // Các nút chọn nhanh số câu & thời gian
+    function setQuickCount(num) {
+      const input = document.getElementById('input-question-count');
+      input.value = num;
+      hideSetupError();
+    }
+
+    function setQuickTime(mins) {
+      const input = document.getElementById('input-time-minutes');
+      input.value = mins;
+      hideSetupError();
+    }
+
+    function showSetupError(msg) {
+      const el = document.getElementById('setup-error');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+    }
+
+    function hideSetupError() {
+      document.getElementById('setup-error').classList.add('hidden');
+    }
+
+    // Thuật toán xáo trộn Fisher-Yates chuẩn
+    function shuffleArray(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    // ==================== BẮT ĐẦU LÀM BÀI ====================
+    function startQuiz() {
+      hideSetupError();
+
+      const shuffleQ = document.getElementById('toggle-shuffle-questions').checked;
+      const shuffleOpt = document.getElementById('toggle-shuffle-options').checked;
+      const countVal = parseInt(document.getElementById('input-question-count').value, 10);
+      const timeVal = parseInt(document.getElementById('input-time-minutes').value, 10);
+
+      if (isNaN(countVal) || countVal < 1 || countVal > QUESTION_BANK.length) {
+        showSetupError(`Vui lòng nhập số lượng câu hỏi hợp lệ từ 1 đến ${QUESTION_BANK.length}.`);
+        return;
+      }
+
+      if (isNaN(timeVal) || timeVal < 1 || timeVal > 180) {
+        showSetupError('Vui lòng nhập thời gian làm bài hợp lệ từ 1 đến 180 phút.');
+        return;
+      }
+
+      // Chuẩn bị danh sách câu hỏi
+      let pool = [...QUESTION_BANK];
+      if (shuffleQ) {
+        pool = shuffleArray(pool);
+      }
+      const selectedQuestions = pool.slice(0, countVal);
+
+      // Xử lý xáo trộn đáp án A, B, C, D nếu bật công tắc
+      examState.questions = selectedQuestions.map((q) => {
+        let mappedOptions = q.options.map((text, idx) => ({
+          text,
+          isCorrect: idx === q.correctIndex
+        }));
+
+        if (shuffleOpt) {
+          mappedOptions = shuffleArray(mappedOptions);
+        }
+
+        const newCorrectIndex = mappedOptions.findIndex(opt => opt.isCorrect);
+
+        return {
+          originalId: q.id,
+          question: q.question,
+          options: mappedOptions.map(o => o.text),
+          correctIndex: newCorrectIndex,
+          explanation: q.explanation
+        };
+      });
+
+      examState.userAnswers = new Array(countVal).fill(null);
+      examState.currentIndex = 0;
+      examState.totalSeconds = timeVal * 60;
+      examState.remainingSeconds = timeVal * 60;
+      examState.startTime = Date.now();
+
+      // Cập nhật UI header
+      document.getElementById('quiz-exam-code').textContent = `Mã ${examState.examCode}`;
+      updateProgressUI();
+
+      // Chuyển màn hình
+      document.getElementById('setup-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.remove('hidden');
+
+      renderQuickNavStrip();
+      renderCurrentQuestion();
+      startTimer();
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== ĐỒNG HỒ ĐẾM NGƯỢC ====================
+    function startTimer() {
+      clearInterval(examState.timerInterval);
+      updateTimerDisplay();
+
+      examState.timerInterval = setInterval(() => {
+        examState.remainingSeconds--;
+        updateTimerDisplay();
+
+        if (examState.remainingSeconds <= 0) {
+          clearInterval(examState.timerInterval);
+          finishQuiz(true); // Hết giờ -> tự động nộp bài
+        }
+      }, 1000);
+    }
+
+    function updateTimerDisplay() {
+      const mins = Math.floor(Math.max(0, examState.remainingSeconds) / 60);
+      const secs = Math.max(0, examState.remainingSeconds) % 60;
+      const formatted = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      const displayEl = document.getElementById('timer-display');
+      const badgeEl = document.getElementById('timer-badge');
+      displayEl.textContent = formatted;
+
+      // Cảnh báo khi còn dưới 60 giây
+      if (examState.remainingSeconds <= 60 && examState.remainingSeconds > 0) {
+        badgeEl.classList.remove('bg-slate-100', 'text-slate-800', 'border-slate-200');
+        badgeEl.classList.add('bg-red-100', 'text-red-700', 'border-red-300', 'timer-urgent');
+      } else {
+        badgeEl.classList.add('bg-slate-100', 'text-slate-800', 'border-slate-200');
+        badgeEl.classList.remove('bg-red-100', 'text-red-700', 'border-red-300', 'timer-urgent');
+      }
+    }
+
+    // ==================== HIỂN THỊ CÂU HỎI & ĐIỀU HƯỚNG ====================
+    function renderCurrentQuestion() {
+      const idx = examState.currentIndex;
+      const total = examState.questions.length;
+      const q = examState.questions[idx];
+      const chosen = examState.userAnswers[idx];
+
+      document.getElementById('question-number-badge').textContent = `Câu ${idx + 1} / ${total}`;
+      document.getElementById('original-q-badge').textContent = `Đề cương: Câu ${q.originalId}`;
+      document.getElementById('question-text').textContent = q.question;
+
+      const optionsContainer = document.getElementById('options-container');
+      optionsContainer.innerHTML = '';
+
+      q.options.forEach((optText, optIdx) => {
+        const isSelected = chosen === optIdx;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.onclick = () => selectOption(optIdx);
+
+        // Nút bấm lớn, dễ chạm trên mobile (min-h >= 56px)
+        btn.className = isSelected
+          ? 'w-full min-h-[58px] p-4 rounded-2xl border-2 border-emerald-600 bg-emerald-50/90 text-left flex items-start gap-3.5 shadow-xs active:scale-[0.99] transition'
+          : 'w-full min-h-[58px] p-4 rounded-2xl border-2 border-slate-200 bg-white hover:border-emerald-300 hover:bg-slate-50 text-left flex items-start gap-3.5 active:scale-[0.99] transition';
+
+        const badgeClass = isSelected
+          ? 'w-8 h-8 rounded-xl bg-emerald-700 text-white font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5'
+          : 'w-8 h-8 rounded-xl bg-slate-100 text-slate-700 font-extrabold text-sm flex items-center justify-center shrink-0 mt-0.5';
+
+        btn.innerHTML = `
+          <span class="${badgeClass}">${OPTION_LABELS[optIdx]}</span>
+          <span class="text-base font-medium leading-snug ${isSelected ? 'text-emerald-950 font-semibold' : 'text-slate-800'} pt-0.5">
+            ${escapeHTML(optText)}
+          </span>
+        `;
+        optionsContainer.appendChild(btn);
+      });
+
+      // Cập nhật trạng thái nút Trước / Tiếp
+      const prevBtn = document.getElementById('btn-prev');
+      const nextBtn = document.getElementById('btn-next');
+      const nextLabel = document.getElementById('btn-next-label');
+
+      prevBtn.disabled = idx === 0;
+      if (idx === total - 1) {
+        nextLabel.textContent = 'Nộp bài';
+        nextBtn.classList.remove('bg-emerald-700', 'hover:bg-emerald-800');
+        nextBtn.classList.add('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+        nextBtn.classList.remove('text-white');
+      } else {
+        nextLabel.textContent = 'Câu tiếp';
+        nextBtn.classList.add('bg-emerald-700', 'hover:bg-emerald-800', 'text-white');
+        nextBtn.classList.remove('bg-amber-500', 'hover:bg-amber-600', 'text-slate-950');
+      }
+
+      updateQuickNavHighlight();
+    }
+
+    function selectOption(optIdx) {
+      examState.userAnswers[examState.currentIndex] = optIdx;
+      updateProgressUI();
+      renderCurrentQuestion();
+      updateQuickNavHighlight();
+    }
+
+    function prevQuestion() {
+      if (examState.currentIndex > 0) {
+        examState.currentIndex--;
+        renderCurrentQuestion();
+      }
+    }
+
+    function nextQuestion() {
+      if (examState.currentIndex < examState.questions.length - 1) {
+        examState.currentIndex++;
+        renderCurrentQuestion();
+      } else {
+        requestSubmitQuiz();
+      }
+    }
+
+    function jumpToQuestion(index) {
+      examState.currentIndex = index;
+      renderCurrentQuestion();
+      toggleGridModal(false);
+    }
+
+    function updateProgressUI() {
+      const answeredCount = examState.userAnswers.filter(a => a !== null).length;
+      const total = examState.questions.length;
+      document.getElementById('progress-text').textContent = `${answeredCount}/${total}`;
+    }
+
+    // Dải cuộn ngang ở header
+    function renderQuickNavStrip() {
+      const strip = document.getElementById('quick-nav-strip');
+      strip.innerHTML = '';
+
+      examState.questions.forEach((_, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.id = `strip-btn-${idx}`;
+        btn.textContent = idx + 1;
+        btn.onclick = () => jumpToQuestion(idx);
+        btn.className = 'w-9 h-9 rounded-xl text-xs font-bold shrink-0 flex items-center justify-center transition';
+        strip.appendChild(btn);
+      });
+
+      updateQuickNavHighlight();
+    }
+
+    function updateQuickNavHighlight() {
+      examState.questions.forEach((_, idx) => {
+        const btn = document.getElementById(`strip-btn-${idx}`);
+        if (!btn) return;
+
+        const isCurrent = idx === examState.currentIndex;
+        const isAnswered = examState.userAnswers[idx] !== null;
+
+        let classes = 'w-9 h-9 rounded-xl text-xs font-bold shrink-0 flex items-center justify-center transition ';
+        if (isAnswered) {
+          classes += 'bg-emerald-600 text-white ';
+        } else {
+          classes += 'bg-white text-slate-600 border border-slate-200 ';
+        }
+
+        if (isCurrent) {
+          classes += 'ring-2 ring-amber-500 ring-offset-1 scale-105 ';
+        }
+
+        btn.className = classes;
+      });
+
+      // Tự động cuộn nút đang chọn vào giữa thanh ngang
+      const activeBtn = document.getElementById(`strip-btn-${examState.currentIndex}`);
+      if (activeBtn) {
+        activeBtn.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+
+    // Modal lưới toàn bộ câu hỏi
+    function toggleGridModal(show) {
+      const modal = document.getElementById('grid-modal');
+      if (!show) {
+        modal.classList.add('hidden');
+        return;
+      }
+
+      const container = document.getElementById('modal-grid-container');
+      container.innerHTML = '';
+
+      examState.questions.forEach((_, idx) => {
+        const isCurrent = idx === examState.currentIndex;
+        const isAnswered = examState.userAnswers[idx] !== null;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.textContent = idx + 1;
+        btn.onclick = () => jumpToQuestion(idx);
+
+        let cls = 'h-11 rounded-xl font-bold text-sm flex items-center justify-center transition active:scale-95 ';
+        if (isAnswered) {
+          cls += 'bg-emerald-600 text-white ';
+        } else {
+          cls += 'bg-slate-100 text-slate-700 border border-slate-200 ';
+        }
+        if (isCurrent) {
+          cls += 'ring-2 ring-amber-500 ring-offset-1 ';
+        }
+        btn.className = cls;
+        container.appendChild(btn);
+      });
+
+      modal.classList.remove('hidden');
+    }
+
+    // ==================== NỘP BÀI & CHẤM ĐIỂM ====================
+    function requestSubmitQuiz() {
+      const unanswered = examState.userAnswers.filter(a => a === null).length;
+      const descEl = document.getElementById('confirm-modal-desc');
+
+      if (unanswered > 0) {
+        descEl.innerHTML = `Bạn vẫn còn <strong class="text-amber-600">${unanswered} câu hỏi</strong> chưa chọn đáp án. Bạn có chắc chắn muốn nộp bài ngay?`;
+      } else {
+        descEl.textContent = 'Bạn đã hoàn thành tất cả câu hỏi. Bạn có muốn nộp bài và xem kết quả ngay bây giờ?';
+      }
+
+      document.getElementById('confirm-modal').classList.remove('hidden');
+    }
+
+    function closeConfirmModal() {
+      document.getElementById('confirm-modal').classList.add('hidden');
+    }
+
+    function finishQuiz(isTimeout) {
+      clearInterval(examState.timerInterval);
+
+      const usedSeconds = Math.min(
+        examState.totalSeconds,
+        Math.max(1, Math.round((Date.now() - examState.startTime) / 1000))
+      );
+      const minsUsed = Math.floor(usedSeconds / 60);
+      const secsUsed = usedSeconds % 60;
+      const formattedTime = `${String(minsUsed).padStart(2, '0')}:${String(secsUsed).padStart(2, '0')}`;
+
+      let correctCount = 0;
+      let wrongCount = 0;
+      let unansweredCount = 0;
+
+      examState.questions.forEach((q, idx) => {
+        const userAns = examState.userAnswers[idx];
+        if (userAns === null) {
+          unansweredCount++;
+        } else if (userAns === q.correctIndex) {
+          correctCount++;
+        } else {
+          wrongCount++;
+        }
+      });
+
+      const total = examState.questions.length;
+      const rawScore = (correctCount / total) * 10;
+      const scoreFormatted = rawScore.toFixed(2);
+
+      // Cập nhật giao diện kết quả
+      document.getElementById('result-exam-code').textContent = `MÃ ĐỀ ${examState.examCode}`;
+      document.getElementById('result-score').textContent = scoreFormatted;
+      document.getElementById('stat-correct').textContent = correctCount;
+      document.getElementById('stat-wrong').textContent = wrongCount;
+      document.getElementById('stat-unanswered').textContent = unansweredCount;
+      document.getElementById('stat-time').textContent = formattedTime;
+
+      const timeoutBanner = document.getElementById('timeout-banner');
+      if (isTimeout) {
+        timeoutBanner.classList.remove('hidden');
+      } else {
+        timeoutBanner.classList.add('hidden');
+      }
+
+      const feedbackEl = document.getElementById('result-feedback');
+      if (rawScore >= 9) {
+        feedbackEl.textContent = 'Xuất sắc! Bạn đã làm chủ hoàn toàn kiến thức GDQP-AN 12.';
+      } else if (rawScore >= 7.5) {
+        feedbackEl.textContent = 'Khá giỏi! Hãy xem lại một vài câu nhầm lẫn để đạt điểm tuyệt đối.';
+      } else if (rawScore >= 5) {
+        feedbackEl.textContent = 'Đạt yêu cầu! Bạn nên ôn kỹ các câu sai bên dưới để cải thiện điểm số.';
+      } else {
+        feedbackEl.textContent = 'Cần cố gắng thêm! Hãy xem kỹ đáp án chuẩn bên dưới và làm lại đề khác nhé.';
+      }
+
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      filterReview('all');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // ==================== HIỂN THỊ CHI TIẾT BÀI LÀM ====================
+    function filterReview(mode) {
+      examState.currentFilter = mode;
+
+      // Cập nhật style nút lọc
+      ['all', 'wrong', 'correct'].forEach(key => {
+        const btn = document.getElementById(`filter-${key}`);
+        if (key === mode) {
+          btn.className = 'flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold bg-emerald-700 text-white transition';
+        } else {
+          btn.className = 'flex-1 sm:flex-none px-3.5 py-2 rounded-xl text-xs sm:text-sm font-bold text-slate-600 hover:bg-slate-100 transition';
+        }
+      });
+
+      const container = document.getElementById('review-container');
+      container.innerHTML = '';
+
+      let renderedCount = 0;
+
+      examState.questions.forEach((q, idx) => {
+        const userAns = examState.userAnswers[idx];
+        const isCorrect = userAns === q.correctIndex;
+        const isUnanswered = userAns === null;
+
+        if (mode === 'correct' && !isCorrect) return;
+        if (mode === 'wrong' && isCorrect) return;
+
+        renderedCount++;
+
+        const card = document.createElement('div');
+        card.className = 'bg-white rounded-3xl p-5 shadow-xs border border-slate-200/90';
+
+        let statusBadge = '';
+        if (isCorrect) {
+          statusBadge = '<span class="bg-emerald-100 text-emerald-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">✓ Đúng</span>';
+        } else if (isUnanswered) {
+          statusBadge = '<span class="bg-amber-100 text-amber-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">! Bỏ trống</span>';
+        } else {
+          statusBadge = '<span class="bg-rose-100 text-rose-800 text-xs font-extrabold px-2.5 py-1 rounded-lg">✕ Sai</span>';
+        }
+
+        let optionsHTML = '';
+        q.options.forEach((optText, optIdx) => {
+          const isThisCorrect = optIdx === q.correctIndex;
+          const isThisUserChosen = optIdx === userAns;
+
+          let rowClass = 'p-3.5 rounded-2xl border text-sm flex items-start gap-3 ';
+          let badgeClass = 'w-7 h-7 rounded-lg font-extrabold text-xs flex items-center justify-center shrink-0 mt-0.5 ';
+          let tagHTML = '';
+
+          if (isThisCorrect) {
+            // Tô màu xanh lá nổi bật cho đáp án đúng
+            rowClass += 'bg-emerald-50 border-emerald-500 text-emerald-950 font-semibold';
+            badgeClass += 'bg-emerald-600 text-white';
+            tagHTML = '<span class="ml-auto text-[11px] font-extrabold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-md shrink-0">Đáp án đúng</span>';
+          } else if (isThisUserChosen && !isThisCorrect) {
+            // Tô màu đỏ cho đáp án chọn sai
+            rowClass += 'bg-rose-50 border-rose-500 text-rose-950 font-semibold';
+            badgeClass += 'bg-rose-600 text-white';
+            tagHTML = '<span class="ml-auto text-[11px] font-extrabold text-rose-700 bg-rose-100 px-2 py-0.5 rounded-md shrink-0">Bạn chọn</span>';
+          } else {
+            rowClass += 'bg-slate-50/70 border-slate-200 text-slate-700';
+            badgeClass += 'bg-slate-200 text-slate-600';
+          }
+
+          optionsHTML += `
+            <div class="${rowClass}">
+              <span class="${badgeClass}">${OPTION_LABELS[optIdx]}</span>
+              <span class="leading-snug pt-0.5 flex-1">${escapeHTML(optText)}</span>
+              ${tagHTML}
+            </div>
+          `;
+        });
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2.5">
+            <div class="flex items-center gap-2">
+              <span class="font-extrabold text-sm text-slate-900">Câu ${idx + 1}</span>
+              <span class="text-xs text-slate-400">(Đề cương: Câu ${q.originalId})</span>
+            </div>
+            ${statusBadge}
+          </div>
+          <p class="text-base font-bold text-slate-900 leading-relaxed mb-4">
+            ${escapeHTML(q.question)}
+          </p>
+          <div class="space-y-2 mb-3.5">
+            ${optionsHTML}
+          </div>
+          <div class="bg-slate-50 border border-slate-200/80 rounded-2xl p-3 text-xs sm:text-sm text-slate-700 leading-relaxed">
+            <span class="font-bold text-emerald-800">Giải thích:</span> ${escapeHTML(q.explanation)}
+          </div>
+        `;
+
+        container.appendChild(card);
+      });
+
+      if (renderedCount === 0) {
+        container.innerHTML = `
+          <div class="bg-white rounded-3xl p-8 text-center border border-slate-200 text-slate-500 font-medium">
+            Không có câu hỏi nào trong mục lọc này.
+          </div>
+        `;
+      }
+    }
+
+    // Quay về màn hình cài đặt để tạo đề mới
+    function resetToSetup() {
+      clearInterval(examState.timerInterval);
+      examState.examCode = generateExamCode();
+      document.getElementById('preview-exam-code').textContent = `Mã đề: ${examState.examCode}`;
+
+      document.getElementById('result-screen').classList.add('hidden');
+      document.getElementById('quiz-screen').classList.add('hidden');
+      document.getElementById('setup-screen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function escapeHTML(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+  </script>
+</body>
+</html>
